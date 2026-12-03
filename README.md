@@ -3,85 +3,7 @@
 An invitation website for the wedding reception (শুভ বিবাহোত্তর সংবর্ধনা), built around
 an animated 3D Islamic gatefold card. The site is in **Bangla only**.
 
-| | |
-|---|---|
-| Groom | **Md. Anik Khan** |
-| Bride | **MST. Israt Jahan Nila** |
-| Event | Wedding Reception — **Friday, 18 December 2026** (Bangladesh time, Asia/Dhaka) |
-| Time | All day (সারাদিনব্যাপী). No clock time is shown anywhere. |
-| Venue | My Village Home, Marmi, Dashuria, Ishwardi, Pabna, Bangladesh |
-| Map | The family's Google Maps link, pinned at Marmi BotTola Jame Masjid, next to the home |
 
-It is a plain static site: HTML, CSS and JavaScript, with no framework and no build
-step. Any static host can serve it. Guest data is never collected or stored.
-
----
-
-## The invitation card
-
-The page opens on a closed card standing on a deep-emerald background. It has three layers:
-
-1. **Two outer doors** of ivory paper, laser-cut in a floral lattice, under an ogee-arch
-   silhouette. Their gold foil is revealed slowly, with a sheen of light.
-2. **A middle layer** of champagne-gold vellum, with lace and dried flowers, on the inside
-   of each door.
-3. **The inner invitation**, which holds the Bismillah, the title, both names in solid
-   3D gold lettering, the date and the venue.
-
-The doors meet at a wax seal with the couple's initials. Each door turns on its hinge in
-real 3D perspective, with shading and a paper edge. The soft emerald shadow under the
-card fades into the background, with no visible edge.
-
-**First visit.** The card opens by itself after a short pause. The whole sequence takes
-about 6 seconds.
-
-**The text appears one item at a time** as the doors part: the Bismillah, the occasion
-and the message, each rising a little and coming softly into focus. Then the groom's name
-is written in from left to right behind a soft edge, then "ও", then the bride's name on
-its own, and finally the date and the venue. The beats are the `--rv` values in
-`index.html` (one beat = `--rv-step` in `assets/css/card.css`). On phones the names are
-set a little smaller and lighter (weight 600, a shallower gold depth).
-
-**Return visits.** The card waits, closed, with the hint "খুলতে কার্ডটিতে চাপ দিন".
-While it waits, soft gold ripples spread from the wax seal every 1.5 seconds and the seal
-breathes gently, inviting a tap; the card gives a little under the finger when pressed.
-**Tapping the card opens it.** There are no Open, Close or Skip buttons:
-- a second tap while the doors are moving finishes the opening at once;
-- **Esc** does the same;
-- by keyboard, the whole card is one focusable button (gold focus ring): **Tab** to it,
-  then **Enter** or **Space**;
-- once open, the card stays open, and opening is announced to screen readers.
-
-**As the doors open**, a short shower of gold confetti bursts from the card and falls
-away (it is removed once it has fallen; fewer pieces on small or slow devices; none with
-reduced motion). Once open, the card floats very gently and a soft light passes over the
-names now and then.
-
-**Once the card is open**, a single **Download PDF** button appears under it (bottom
-right on desktop), which saves the invitation letter (see [Downloads](#downloads)).
-
-The guest is never held by the animation: the page scrolls normally at all times.
-
-**Without the animation**, the card is shown already open:
-- for guests whose device asks for reduced motion;
-- for links to a section, such as `…/#travel`;
-- if a script fails or JavaScript is off; the names and date are real text in the page.
-
-**On slower phones** the animation is simpler and shorter. This applies when data-saver
-mode is on, or the phone has little memory or few processor cores, or if the first frames
-come in slowly.
-
-The card size and door angle are worked out for each screen. On desktops and tablets the
-doors open wide (up to 158°) and are never cut off. Phones are too narrow for that without
-shrinking the card a lot, so there the doors still open wide (132°) and their outer edges
-run off the sides of the screen. The middle panel and all its text stay fully in view,
-about half of each door stays visible, and the page never scrolls sideways. The card grows
-with the screen (there is no fixed maximum size). While closed it is shown 8% larger
-(about three quarters of the screen height on computers); as the doors start to open it
-settles smoothly back to the size the open doors need (`--zoom`, `zoomMax` in
-`assets/js/card.js`).
-
----
 
 ## What the page does
 
@@ -172,29 +94,7 @@ Everything about the event lives in `config/wedding.config.js`. After a change, 
 
 `node tools/prerender.mjs --check` prints this list for the current config.
 
-### Map
 
-`venue.map` holds both the family's shared link and the coordinates of the same pin
-(Marmi BotTola Jame Masjid, next to the home):
-
-```js
-googleMapsUrl: 'https://maps.app.goo.gl/PNemfxXD2HugKqrA8',
-coordinates: { lat: 24.1158275, lng: 89.1530867 },
-```
-
-- **Open in Google Maps** opens the shared link.
-- **Get Directions** routes to the coordinates.
-- If both are emptied, the buttons search the area "Marmi, Dashuria, Ishwardi, Pabna",
-  and the page notes that this is not the exact house.
-
-### If a time is ever announced
-
-The event is set as all day (`startTime: null`). If that changes:
-
-```js
-startTime: '16:00',   // 24-hour, Bangladesh time
-endTime:   '21:00',   // optional
-```
 
 The card, the letter, the countdown and the calendar entry all pick the time up. Then
 re-make the PDF (see [After any change](#after-any-change)).
