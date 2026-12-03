@@ -247,16 +247,19 @@
   font: inherit;
 }
 .invite__person { display: flex; flex-direction: column; align-items: center; }
-/* now and then a pass of light glints across the gold names (overlay: it lifts the gold,
-   barely touches the paper) */
+/* now and then a pass of light glints across the gold names (soft-light: it lifts the
+   gold and barely touches the paper; an oval mask fades it out well before the edges of
+   its box, so no pale rectangle ever shows on the paper) */
 .invite__names { position: relative; }
 .invite__names::after {
   content: "";
   position: absolute;
   inset: -4% -10%;
   pointer-events: none;
-  background: linear-gradient(105deg, rgba(255, 248, 226, 0) 40%, rgba(255, 248, 226, .9) 50%, rgba(255, 248, 226, 0) 60%) 120% 0 / 300% 100% no-repeat;
-  mix-blend-mode: overlay;
+  background: linear-gradient(105deg, rgba(255, 248, 226, 0) 40%, rgba(255, 248, 226, .95) 50%, rgba(255, 248, 226, 0) 60%) 120% 0 / 300% 100% no-repeat;
+  -webkit-mask: radial-gradient(closest-side, #000 55%, transparent);
+          mask: radial-gradient(closest-side, #000 55%, transparent);
+  mix-blend-mode: soft-light;
   opacity: 0;
 }
 .invite.is-open .invite__names::after { opacity: 1; animation: invite-pass 14s ease-in-out 6s infinite; }
