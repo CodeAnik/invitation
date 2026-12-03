@@ -3,20 +3,6 @@
 An invitation website for the wedding reception (শুভ বিবাহোত্তর সংবর্ধনা), built around
 an animated 3D Islamic gatefold card. The site is in **Bangla only**.
 
-| | |
-|---|---|
-| Groom | **Md. Anik Khan** |
-| Bride | **MST. Israt Jahan Nila** |
-| Event | Wedding Reception — **Friday, 18 December 2026** (Bangladesh time, Asia/Dhaka) |
-| Time | All day (সারাদিনব্যাপী). No clock time is shown anywhere. |
-| Venue | My Village Home, Marmi, Dashuria, Ishwardi, Pabna, Bangladesh |
-| Map | The family's Google Maps link, pinned at Marmi BotTola Jame Masjid, next to the home |
-| Live | **https://codeanik.github.io/invitation/** (GitHub Pages, from [CodeAnik/invitation](https://github.com/CodeAnik/invitation), branch `main`, root folder) |
-
-It is a plain static site: HTML, CSS and JavaScript, with no framework and no build
-step. Any static host can serve it. Guest data is never collected or stored.
-
----
 
 ## The invitation card
 
