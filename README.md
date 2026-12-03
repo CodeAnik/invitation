@@ -3,15 +3,95 @@
 An invitation website for the wedding reception (শুভ বিবাহোত্তর সংবর্ধনা), built around
 an animated 3D Islamic gatefold card. The site is in **Bangla only**.
 
+| | |
+|---|---|
+| Groom | **Md. Anik Khan** |
+| Bride | **MST. Israt Jahan Nila** |
+| Event | Wedding Reception — **Friday, 18 December 2026** (Bangladesh time, Asia/Dhaka) |
+| Time | All day (সারাদিনব্যাপী). No clock time is shown anywhere. |
+| Venue | My Village Home, Marmi, Dashuria, Ishwardi, Pabna, Bangladesh |
+| Map | The family's Google Maps link, pinned at Marmi BotTola Jame Masjid, next to the home |
+| Live | **https://codeanik.github.io/invitation/** (GitHub Pages, from [CodeAnik/invitation](https://github.com/CodeAnik/invitation), branch `main`, root folder) |
 
+It is a plain static site: HTML, CSS and JavaScript, with no framework and no build
+step. Any static host can serve it. Guest data is never collected or stored.
+
+---
+
+## The invitation card
+
+The page opens on a closed card standing on a deep-emerald background. It has three layers:
+
+1. **Two outer doors** of ivory paper, laser-cut in a floral lattice, under an ogee-arch
+   silhouette. Their gold foil is revealed slowly, with a sheen of light.
+2. **A middle layer** of champagne-gold vellum, with lace and dried flowers, on the inside
+   of each door.
+3. **The inner invitation**, which holds the Bismillah, the title, both names in solid
+   3D gold lettering, the date and the venue.
+
+The doors meet at a wax seal with the couple's initials. Each door turns on its hinge in
+real 3D perspective, with shading and a paper edge. The soft emerald shadow under the
+card fades into the background, with no visible edge.
+
+**First visit.** The card opens by itself after a short pause. The whole sequence takes
+about 6 seconds.
+
+**The text appears one item at a time** as the doors part: the Bismillah, the occasion
+and the message, each rising a little and coming softly into focus. Then the groom's name
+is written in from left to right behind a soft edge, then "ও", then the bride's name on
+its own, and finally the date and the venue. The beats are the `--rv` values in
+`index.html` (one beat = `--rv-step` in `assets/css/card.css`). On phones the names are
+set a little smaller and lighter (weight 600, a shallower gold depth).
+
+**Return visits.** The card waits, closed, with the hint "খুলতে কার্ডটিতে চাপ দিন".
+While it waits, soft gold ripples spread from the wax seal every 1.5 seconds and the seal
+breathes gently, inviting a tap; the card gives a little under the finger when pressed.
+**Tapping the card opens it.** There are no Open, Close or Skip buttons:
+- a second tap while the doors are moving finishes the opening at once;
+- **Esc** does the same;
+- by keyboard, the whole card is one focusable button (gold focus ring): **Tab** to it,
+  then **Enter** or **Space**;
+- once open, the card stays open, and opening is announced to screen readers.
+
+**As the doors open**, a short shower of gold confetti bursts from the card and falls
+away (it is removed once it has fallen; fewer pieces on small or slow devices; none with
+reduced motion). Once open, the card floats very gently and a soft light passes over the
+names now and then.
+
+**Once the card is open**, a single **Download PDF** button appears under it (bottom
+right on desktop), which saves the invitation letter (see [Downloads](#downloads)).
+
+The guest is never held by the animation: the page scrolls normally at all times.
+
+**Without the animation**, the card is shown already open:
+- for guests whose device asks for reduced motion;
+- for links to a section, such as `…/#travel`;
+- if a script fails or JavaScript is off; the names and date are real text in the page.
+
+**On slower phones** the animation is simpler and shorter. This applies when data-saver
+mode is on, or the phone has little memory or few processor cores, or if the first frames
+come in slowly.
+
+The card size and door angle are worked out for each screen. On desktops and tablets the
+doors open wide (up to 158°) and are never cut off. Phones are too narrow for that without
+shrinking the card a lot, so there the doors still open wide (132°) and their outer edges
+run off the sides of the screen. The middle panel and all its text stay fully in view,
+about half of each door stays visible, and the page never scrolls sideways. The card grows
+with the screen (there is no fixed maximum size). While closed it is shown 8% larger
+(about three quarters of the screen height on computers); as the doors start to open it
+settles smoothly back to the size the open doors need (`--zoom`, `zoomMax` in
+`assets/js/card.js`).
+
+---
 
 ## What the page does
 
 1. **The card**, as described above.
 2. **Countdown** to the day, in Bangladesh time for every visitor. As the event is all
    day, it counts to the start of 18 December (00:00 Bangladesh time). While it counts it
-   shows just the numbers, with no heading or note. There are separate messages for the
-   day itself; after the day the whole page becomes the
+   shows just the numbers, with no heading and no all-day note; guests abroad also see
+   that moment in their own time zone. There are separate messages for the day itself;
+   after the day the whole page becomes the
    [thank-you page](#after-the-event-the-thank-you-page).
 3. **আন্তরিক আমন্ত্রণ — the invitation letter.** An ivory sheet with a soft colour light
    that drifts very slowly, a fine paper grain, a faint lattice watermark and a thin
@@ -94,7 +174,29 @@ Everything about the event lives in `config/wedding.config.js`. After a change, 
 
 `node tools/prerender.mjs --check` prints this list for the current config.
 
+### Map
 
+`venue.map` holds both the family's shared link and the coordinates of the same pin
+(Marmi BotTola Jame Masjid, next to the home):
+
+```js
+googleMapsUrl: 'https://maps.app.goo.gl/PNemfxXD2HugKqrA8',
+coordinates: { lat: 24.1158275, lng: 89.1530867 },
+```
+
+- **Open in Google Maps** opens the shared link.
+- **Get Directions** routes to the coordinates.
+- If both are emptied, the buttons search the area "Marmi, Dashuria, Ishwardi, Pabna",
+  and the page notes that this is not the exact house.
+
+### If a time is ever announced
+
+The event is set as all day (`startTime: null`). If that changes:
+
+```js
+startTime: '16:00',   // 24-hour, Bangladesh time
+endTime:   '21:00',   // optional
+```
 
 The card, the letter, the countdown and the calendar entry all pick the time up. Then
 re-make the PDF (see [After any change](#after-any-change)).
@@ -199,6 +301,19 @@ page remembers that the card has been seen.
 
 ## Deploying
 
+**It is live on GitHub Pages** at https://codeanik.github.io/invitation/, served from
+the repository [CodeAnik/invitation](https://github.com/CodeAnik/invitation) (branch
+`main`, folder `/ (root)`; Settings → Pages). `site.url` is already set to that address.
+
+To update the live site: change the files here, run the two commands in
+[After any change](#after-any-change), then upload the changed files to the same
+folders on GitHub (on the repository, open the folder, then **Add file → Upload
+files**, and commit to `main`). GitHub Pages republishes by itself within a minute or
+two. The local screenshots in `tools/qa/shots/` and the `.claude/` folder are not part
+of the repository.
+
+To move it to another host instead:
+
 1. Choose any static host: Netlify (drag and drop the folder), Cloudflare Pages,
    GitHub Pages, Vercel, or your own server.
 2. Put the final `https://` address in `site.url`.
@@ -239,13 +354,18 @@ tools/qa/                  automated layout and behaviour tests (Playwright)
 
 Playwright (Chromium, headless). Both scripts start their own local server.
 
-- **Behaviour.** `tools/qa/qa_functional.py`, 106 checks, all passing:
+- **Behaviour.** `tools/qa/qa_functional.py`, 124 checks, all passing:
   - **First visit:** the card opens by itself, the page stays scrollable, and the
-    sequence takes 4–6.5 s. The names (groom first), Bismillah, date and venue are exact.
+    sequence takes 4–7.5 s (the text appears one item at a time). The names (groom
+    first), Bismillah, date and venue are exact. Confetti falls as the doors open and is
+    removed afterwards.
   - **Removed items stay removed:** no language switch, menu, WhatsApp, RSVP, Close,
     Replay, Skip or `.ics`; no English text.
-  - **Letter, at a glance, save card and plan box:** titles, texts, the PDF links, and the
-    PDF itself (one page).
+  - **Letter, at a glance, save card and plan box:** titles, texts, the PDF and PNG
+    links, the PDF itself (one page) and the PNG (at least 1800 px wide).
+  - **Letter motion:** its parts appear one after another on scroll; with a mouse it
+    lifts 3 px with no 3D transform (crisp text) and settles back; ambient motion pauses
+    off screen and in a hidden tab.
   - **Map and travel:** the map link, directions to the pin, copy address, every travel
     stop; train 4 stages, bus 2 stages.
   - **Return visit:** the card waits, closed; a tap opens it; a second tap during the
@@ -253,8 +373,11 @@ Playwright (Chromium, headless). Both scripts start their own local server.
   - **Keyboard:** Tab reaches the card, Enter opens it, focus moves on, Esc finishes the
     opening.
   - **Reduced motion, `#travel` links and slow devices:** each gets the right version.
-  - **Countdown:** all-day note, a London visitor's local-time note, and a time injected
-    for testing (the config is not changed).
+  - **Countdown:** no heading or note while counting, a London visitor's local-time
+    note, and a time injected for testing (the config is not changed).
+  - **After the event:** the thank-you page alone (names, date, tab title, one fall of
+    confetti, no console errors); the switch at midnight with the page open;
+    `?preview=thanks` fits a 320 × 568 screen.
   - **Robustness:** `main.js` or `card.js` blocked, JavaScript off, and both renderer
     modes (`?print=letter`, `?print=og`).
 - **Layout.** `tools/qa/qa_layout.py`, at 11 sizes: 320 × 568, 360, 375, 390, 414, 430,
@@ -266,7 +389,11 @@ Playwright (Chromium, headless). Both scripts start their own local server.
   - No horizontal overflow, no clipped text, no text under 10 px, no tap target under
     24 px, no console errors or failed requests.
 - **By eye:** desktop and phone screenshots of the card (closed and open), the letter,
-  the plan box, the travel guide, the footer, the PDF and the link-preview image.
+  the plan box, the travel guide, the footer, the PDF and the link-preview image; frame
+  strips of the text reveal and of the light pass over the names.
+- **Live site** (https://codeanik.github.io/invitation/), at 390 × 844 and 1440 × 900:
+  the card opens, every asset loads, no console errors, the PDF, PNG and preview image
+  are served, and `?preview=thanks` shows the thank-you page.
 
 ### Re-running the tests
 
