@@ -265,7 +265,9 @@ with sync_playwright() as p:
            return !t.hidden && t.textContent.trim() === 'নিমন্ত্রণপত্র খুলুন' && Math.abs(r.width - c.width) < 2 && getComputedStyle(t).pointerEvents === 'none'; }"""))
     page.click('#invite')
     check('tap on the card opens it', state(page) == 'opening')
-    page.click('#invite')
+    # a quick double tap does not wait for the card to settle (force: no stability wait,
+    # which on a busy machine could push this tap past the 0.7 s guard)
+    page.click('#invite', force=True)
     check('a quick second tap does not cut the opening short', state(page) == 'opening')
     page.wait_for_timeout(900)
     page.click('#invite'); page.wait_for_timeout(150)
