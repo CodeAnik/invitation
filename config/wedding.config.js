@@ -1,5 +1,5 @@
 /* =============================================================================
-   WEDDING CONFIGURATION — Md. Anik Khan & MST. Israt Jahan Nila
+   WEDDING CONFIGURATION — Md. Anik Khan & Mst. Israt Jahan Nila
    -----------------------------------------------------------------------------
    This is the ONLY file you need to edit for event details.
 
@@ -41,7 +41,7 @@ window.WEDDING_CONFIG = {
       },
       {
         role: 'bride',
-        fullName:  { en: 'MST. Israt Jahan Nila', bn: '' },
+        fullName:  { en: 'Mst. Israt Jahan Nila', bn: '' },
         shortName: { en: 'Nila',                  bn: '' },
         initial:   { en: 'N',                     bn: '' },
       },

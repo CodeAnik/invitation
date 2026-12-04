@@ -32,7 +32,7 @@ CFG_SRC = open(os.path.join(ROOT, 'config', 'wedding.config.js'), encoding='utf-
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots')
 os.makedirs(OUT, exist_ok=True)
 
-GROOM, BRIDE = 'Md. Anik Khan', 'MST. Israt Jahan Nila'
+GROOM, BRIDE = 'Md. Anik Khan', 'Mst. Israt Jahan Nila'
 PDF = 'assets/downloads/anik-nila-invitation.pdf'
 PNG = 'assets/downloads/anik-nila-invitation.png'
 MAP_URL = 'https://maps.app.goo.gl/PNemfxXD2HugKqrA8'

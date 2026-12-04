@@ -265,6 +265,37 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 .stage__hint::after { background: linear-gradient(270deg, transparent, var(--gold)); }
 .stage[data-state="closed"] .stage__hint { opacity: 1; animation: hint-breathe 3.2s ease-in-out 2s infinite; }
 @keyframes hint-breathe { 50% { opacity: .55; } }
+.stage__hint-icon { display: none; }
+/* phones: the hint is a gold-rimmed pill just under the closed card (lifted by --card-gap,
+   set in card.js), with a tap icon and a soft gold ring that keeps spreading from it.
+   A tap on the pill opens the card too. */
+@media (max-width: 699px) {
+  .stage__hint {
+    translate: 0 min(0px, calc(.55rem - var(--card-gap, 0px)));
+    gap: .5rem; padding: .5rem 1.05rem .5rem .85rem; border-radius: 999px;
+    font-size: .9rem; color: var(--gold-light);
+    background: linear-gradient(180deg, rgba(255, 249, 239, .11), rgba(255, 249, 239, .04));
+    box-shadow: inset 0 0 0 1px rgba(214, 179, 106, .6), 0 8px 22px -8px rgba(0, 0, 0, .55);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .stage[data-state="closed"] .stage__hint { pointer-events: auto; animation: none; }
+  .stage__hint:active { scale: .96; }
+  .stage__hint-icon {
+    display: block; width: 1.15rem; height: 1.15rem; color: var(--gold);
+    animation: hint-tap 1.5s ease-in-out infinite;
+  }
+  .stage__hint::before { display: none; }
+  .stage__hint::after {
+    position: absolute; inset: 0; width: auto; height: auto;
+    border-radius: inherit; background: none;
+    box-shadow: 0 0 0 1px rgba(214, 179, 106, .75), 0 0 14px rgba(214, 179, 106, .35);
+    opacity: 0; pointer-events: none;
+  }
+  .stage[data-state="closed"] .stage__hint::after { animation: hint-ring 2.2s ease-out 1.2s infinite; }
+}
+@keyframes hint-tap { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(2px) scale(.9); } }
+@keyframes hint-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.18, 1.5); } }
 .stage__actions {
   display: flex; justify-content: center; align-items: center;
   opacity: 0; visibility: hidden; transform: translateY(8px);
@@ -276,6 +307,11 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
   transition: opacity .8s ease .15s, transform .9s var(--ease-out) .15s, visibility 0s;
 }
 .stage__actions .btn { min-height: 2.9rem; }
+/* phones: once the card is open, Download sits just under it (lifted by --card-gap-open,
+   set in card.js), leaving the bottom of the screen to "বিস্তারিত দেখুন" */
+@media (max-width: 699px) {
+  .stage__actions { translate: 0 min(0px, calc(1rem - var(--card-gap-open, 0px))); }
+}
 @media (min-width: 700px) {
   .stage__actions {
     position: absolute; z-index: 3;
@@ -292,17 +328,30 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
   color: var(--gold-light); background: rgba(214, 179, 106, .16); box-shadow: inset 0 0 0 1px rgba(214, 179, 106, .45);
 }
 
+/* "বিস্তারিত দেখুন": plain text (no button) over three gold chevrons that light up one
+   after another, flowing downwards */
 .stage__more {
   align-self: center;
-  display: inline-flex; flex-direction: column; align-items: center; gap: 0;
-  min-height: 2.75rem; padding: .3rem .9rem 0;
-  color: var(--on-dark-soft); text-decoration: none;
-  font-size: .85rem; line-height: 1.4;
+  display: inline-flex; flex-direction: column; align-items: center; gap: .15rem;
+  min-height: 2.75rem; padding: .3rem .9rem .1rem;
+  color: var(--gold-light); text-decoration: none;
+  font-size: .85rem; line-height: 1.4; letter-spacing: .02em;
   transition: color .3s;
 }
-.stage__more .icon { width: 1.1rem; height: 1.1rem; color: var(--gold); animation: more-nudge 2.6s ease-in-out infinite; }
+.stage__more-arrows { display: flex; flex-direction: column; align-items: center; }
+.stage__more-arrows .icon {
+  width: 1.15rem; height: 1.15rem; color: var(--gold);
+  opacity: .22; animation: more-flow 1.8s ease-in-out infinite;
+}
+.stage__more-arrows .icon + .icon { margin-top: -.62rem; }
+.stage__more-arrows .icon:nth-child(2) { animation-delay: .2s; }
+.stage__more-arrows .icon:nth-child(3) { animation-delay: .4s; }
 .stage__more:hover { color: var(--ivory); }
-@keyframes more-nudge { 50% { transform: translateY(3px); } }
+@keyframes more-flow {
+  0%, 100% { opacity: .22; transform: none; }
+  35% { opacity: 1; transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) { .stage__more-arrows .icon { animation: none; opacity: .75; } }
 @media (max-height: 600px) { .stage__more { display: none; } }
 
 /* ---------- 7. Details: countdown, invitation letter, at a glance, calendar · venue · travel ---------- */

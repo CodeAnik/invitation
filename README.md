@@ -1,4 +1,4 @@
-# Md. Anik Khan & MST. Israt Jahan Nila — Wedding Reception Invitation
+# Md. Anik Khan & Mst. Israt Jahan Nila — Wedding Reception Invitation
 
 An invitation website for the wedding reception (শুভ বিবাহোত্তর সংবর্ধনা), built around
 an animated 3D Islamic gatefold card. The site is in **Bangla only**.

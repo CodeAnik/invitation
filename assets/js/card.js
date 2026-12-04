@@ -206,6 +206,14 @@
       apply(computeFit(r.width, r.height, print === 'og'
         ? { finalOnly: true, maxCw: 2000, margin: 1.12, keep: 1, k: 3.2, zoomMax: 1 }
         : { room: Math.max(0, area.offsetTop - 4) }));   // space between the stage top and the card area
+      /* the empty space between the card and the bottom of its area, closed (shown
+         larger by --zoom) and open (on phones the hint and the Download button are
+         lifted by this much, to sit just under the card) */
+      if (stage) {
+        var ch = current.cw * 1.4;
+        stage.style.setProperty('--card-gap', Math.max(0, (r.height - ch * (current.zoom || 1)) / 2).toFixed(1) + 'px');
+        stage.style.setProperty('--card-gap-open', Math.max(0, (r.height - ch) / 2).toFixed(1) + 'px');
+      }
     }
     var fitQueued = false;
     function queueFit() {
@@ -357,7 +365,11 @@
       if (state === 'closed' && shown && (e.button === 0 || e.pointerType !== 'mouse')) el.classList.add('is-pressed');
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { el.addEventListener(n, unpress); });
-    if (hint) hint.hidden = false;
+    if (hint) {
+      hint.hidden = false;
+      /* on phones the hint is a pill under the card: a tap on it opens the card too */
+      hint.addEventListener('click', function () { if (state === 'closed' && shown) open(); });
+    }
 
     if ('ResizeObserver' in w) new ResizeObserver(queueFit).observe(area);
     else w.addEventListener('resize', queueFit);
