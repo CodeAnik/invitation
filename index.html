@@ -242,10 +242,21 @@
       </header>
 
       <div class="countdown reveal" id="countdown">
+        <svg class="countdown__corner countdown__corner--tl" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="countdown__corner countdown__corner--tr" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="countdown__corner countdown__corner--bl" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="countdown__corner countdown__corner--br" aria-hidden="true"><use href="#corner"/></svg>
         <p class="countdown__medal" aria-hidden="true">
-          <span class="countdown__wd" data-bind="weekday" data-requires="year">শুক্রবার</span>
-          <span class="countdown__day gold3d" data-bind="day">১৮</span>
-          <span class="countdown__mo"><span data-bind="monthName">ডিসেম্বর</span> <span data-bind="year" data-requires="year">২০২৬</span></span>
+          <span class="medal__halo"></span>
+          <span class="medal__star"></span>
+          <span class="medal__ring"></span>
+          <span class="medal__orbit"><i></i></span>
+          <span class="medal__face">
+            <span class="countdown__wd" data-bind="weekday" data-requires="year">শুক্রবার</span>
+            <span class="countdown__day gold3d" data-bind="day">১৮</span>
+            <span class="countdown__mo"><span data-bind="monthName">ডিসেম্বর</span> <span data-bind="year" data-requires="year">২০২৬</span></span>
+            <span class="medal__gleam"></span>
+          </span>
         </p>
         <div class="countdown__main">
           <h3 class="countdown__title" id="cdTitle" data-i18n="cd.titleCounting" hidden>শুভদিনের আর বাকি</h3>
@@ -265,7 +276,8 @@
         <article class="letter reveal" id="letter" aria-labelledby="invTitle" data-ambient>
           <div class="mesh letter__mesh" aria-hidden="true"><i></i><i></i><i></i></div>
           <span class="letter__glare" aria-hidden="true"></span>
-          <span class="letter__frame" aria-hidden="true"></span>
+          <span class="letter__band letter__band--l" aria-hidden="true"></span>
+          <span class="letter__band letter__band--r" aria-hidden="true"></span>
 
           <header class="letter__head">
             <svg class="letter__arch" data-lr viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

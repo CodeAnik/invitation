@@ -33,6 +33,18 @@
   var printMode = (/[?&]print=(og|letter)\b/.exec(location.search) || [])[1] || null;
   if (printMode) root.classList.add('is-print', 'is-print-' + printMode);
 
+  /* A link to a section (…/#letter, #travel…) never opens the card by itself: the page
+     starts at the closed card like any visit, and once the visitor has opened the card
+     it moves on to that section. The #section is taken off the address at once, so the
+     browser does not jump there either. */
+  var linkedSection = '', sectionShown = false;
+  if (!printMode && location.hash.length > 1) {
+    try { linkedSection = decodeURIComponent(location.hash.slice(1)); } catch (e) { linkedSection = ''; }
+    if (linkedSection === 'home' || linkedSection === 'main') linkedSection = '';
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* file:// */ }
+  }
+
   var M = CORE.buildModel(CFG);
   if (M.warnings.length && window.console) M.warnings.forEach(function (w) { console.warn('[invitation config] ' + w); });
 
@@ -123,8 +135,6 @@
   function initCard() {
     var el = $('#invite');
     if (!el || !window.InviteCard) { root.classList.add('app-failed'); return; }
-    var hash = location.hash && location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
-    var deepLink = !!(hash && hash !== 'home' && hash !== 'main' && doc.getElementById(hash));
     card = window.InviteCard.mount({
       el: el,
       stage: $('#home'),
@@ -136,9 +146,9 @@
       status: $('#cardStatus'),
       t: function (k) { return T(k); },
       print: printMode,
-      instant: deepLink,
       onState: function (s) {
         if (s === 'opening') setTimeout(function () { safe('confetti', confettiFromCard); }, 620);
+        if (s === 'open') safe('linked-section', showLinkedSection);
         if (s === 'open') safe('music-start', function () {
           if (music.ready && !music.started && CFG.music && CFG.music.startOnOpen !== false) { music.started = true; music.play(); }
         });
@@ -146,21 +156,28 @@
     });
   }
 
-  /* A link to a section (#travel…) lands there again once the web fonts have
-     loaded and reflowed the page above it, unless the visitor has moved on. */
+  /* A link to a section (#travel…): the page stays at the closed card until it is opened
+     (the browser may still try to jump while the fonts load), unless the visitor scrolls. */
   function initDeepLink() {
-    var id = location.hash && location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
-    var target = id && id !== 'home' && id !== 'main' ? doc.getElementById(id) : null;
-    if (!target || printMode) return;
+    if (!linkedSection) return;
     var moved = false;
     var stop = function () { moved = true; };
     ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, stop, { once: true, passive: true }); });
-    var land = function () {
-      if (moved) return;
-      try { target.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch (e) { target.scrollIntoView(); }
-    };
-    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { requestAnimationFrame(land); });
-    window.addEventListener('load', function () { setTimeout(land, 80); });
+    var stay = function () { if (!moved && !sectionShown) window.scrollTo(0, 0); };
+    stay();
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { requestAnimationFrame(stay); });
+    window.addEventListener('load', function () { setTimeout(stay, 80); });
+  }
+
+  /* …and once the card is open, the visitor is taken on to that section */
+  function showLinkedSection() {
+    var target = linkedSection ? doc.getElementById(linkedSection) : null;
+    linkedSection = '';
+    if (!target || sectionShown) return;
+    sectionShown = true;
+    setTimeout(function () {
+      try { target.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); } catch (e) { target.scrollIntoView(); }
+    }, reducedMotion() ? 0 : 450);
   }
 
   /* =======================================================================

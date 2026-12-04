@@ -230,6 +230,8 @@ python tools/render/render_assets.py
   link-preview image and the icons. Run it whenever something in the letter or on the card changes:
   names, date, venue or wording. It needs Python with Playwright and Pillow, and an
   internet connection for Google Fonts. It starts its own local server.
+- **No Python?** `node tools/render/render_assets.mjs` makes the same PDF, PNG and
+  link-preview image with the Chrome or Edge already installed (not the icons).
 
 ```powershell
 pip install playwright pillow
