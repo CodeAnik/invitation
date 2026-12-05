@@ -44,8 +44,8 @@ away (it is removed once it has fallen; fewer pieces on small or slow devices; n
 reduced motion). Once open, the card floats very gently and a soft light passes over the
 names now and then.
 
-**Once the card is open**, a single **Download PDF** button appears under it (bottom
-right on desktop), which saves the invitation letter (see [Downloads](#downloads)).
+**Once the card is open**, a single **Download PNG** button appears under it (bottom
+right on desktop), which saves the invitation letter as an image (see [Downloads](#downloads)).
 
 The guest is never held by the animation: the page scrolls normally at all times.
 
@@ -185,14 +185,14 @@ endTime:   '21:00',   // optional
 ```
 
 The card, the letter, the countdown and the calendar entry all pick the time up. Then
-re-make the PDF (see [After any change](#after-any-change)).
+re-make the PNG and PDF (see [After any change](#after-any-change)).
 
 ### Show the names in Bangla script (optional)
 
 The names are shown exactly as supplied, in Latin script. To use Bangla script, fill the
 `bn` values under `couple.partners`, for example
 `fullName: { en: 'Md. Anik Khan', bn: 'মোঃ অনিক খান' }`. Check the spellings with the
-family first, then re-make the PDF.
+family first, then re-make the PNG and PDF.
 
 ### Change any text
 
@@ -259,20 +259,23 @@ selected, and is read by screen readers. The layout and colours of the card are 
 
 ## Downloads
 
-There are two downloads of the "আন্তরিক আমন্ত্রণ" letter, both exactly as on the page:
-- **`assets/downloads/anik-nila-invitation.pdf`**: one page, 600 × 977 px (about
-  15.9 × 25.9 cm), with full colour and text that can be selected. About 1.1 MB. Linked
-  from the **Download PDF** button under the card and from the
-  "নিমন্ত্রণপত্রটি সংরক্ষণ করুন" card beside the letter.
-- **`assets/downloads/anik-nila-invitation.png`**: an image, 1800 × 2931 px (three times
-  the on-screen size, sharp on any phone), about 2.3 MB. Easy to forward in a chat.
-  Linked from the same card beside the letter.
+There are two downloads of the "আন্তরিক আমন্ত্রণ" letter, both exactly as it looks on a
+computer screen (675 px wide, with the gold lettering as on screen):
+- **`assets/downloads/anik-nila-invitation.png`**: an image, 2025 × 2946 px (three times
+  the on-screen size, sharp when zoomed), in 256 colours so it stays small: about 1.9 MB.
+  Easy to forward in a chat. Linked from the **Download PNG** button under the card and
+  from the "নিমন্ত্রণপত্রটি সংরক্ষণ করুন" card beside the letter.
+- **`assets/downloads/anik-nila-invitation.pdf`**: one page of exactly the letter's size
+  (675 × 982 px, about 17.9 × 26 cm) holding that same PNG, so it looks exactly like it.
+  About 1.9 MB. Its text cannot be selected (it is a picture). Linked from the card
+  beside the letter.
 
-`render_assets.py` makes both by opening the page with `?print=letter`, which shows the
-letter alone. The PDF is printed (the gold lettering becomes plain ink there, so the text
-stays selectable); the PNG is a screenshot at 3× with the gold lettering as on screen,
+`render_assets.py` makes both by opening the page at a computer-screen width with
+`?print=letter`, which shows the letter alone, and taking a screenshot of it at 3×,
 without the paper grain. It first waits for the fonts each image needs (`FONTS_LETTER`
 and `FONTS_CARD` at the top of the script): if you change a font, change that list too.
+`render_assets.mjs` makes the same two files, without the 256-colour step (about 4.4 MB
+each).
 
 ---
 
@@ -342,15 +345,17 @@ tools/qa/                  automated layout and behaviour tests (Playwright)
 
 Playwright (Chromium, headless). Both scripts start their own local server.
 
-- **Behaviour.** `tools/qa/qa_functional.py`, 124 checks, all passing:
+- **Behaviour.** `tools/qa/qa_functional.py`, 125 checks (three of them still expect the
+  earlier "MST" spelling and the earlier `#travel` link behaviour):
   - **First visit:** the card opens by itself, the page stays scrollable, and the
     sequence takes 4–7.5 s (the text appears one item at a time). The names (groom
     first), Bismillah, date and venue are exact. Confetti falls as the doors open and is
     removed afterwards.
   - **Removed items stay removed:** no language switch, menu, WhatsApp, RSVP, Close,
     Replay, Skip or `.ics`; no English text.
-  - **Letter, at a glance, save card and plan box:** titles, texts, the PDF and PNG
-    links, the PDF itself (one page) and the PNG (at least 1800 px wide).
+  - **Letter, at a glance, save card and plan box:** titles, texts, the PNG and PDF
+    links, the PNG (at least 2000 px wide, under 3 MB) and the PDF (one page, holding
+    that PNG at full size).
   - **Letter motion:** its parts appear one after another on scroll; with a mouse it
     lifts 3 px with no 3D transform (crisp text) and settles back; ambient motion pauses
     off screen and in a hidden tab.
