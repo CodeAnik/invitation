@@ -4,15 +4,17 @@
    without Python. It drives the Chrome (or Edge) already installed, through the
    DevTools protocol, and makes the same files from the live page:
 
-     assets/downloads/<names>-invitation.pdf   the letter (?print=letter) as one page
-                                               of exactly its size, 600 px wide
-     assets/downloads/<names>-invitation.png   the same letter as a picture, 1800 px wide
+     assets/downloads/<names>-invitation.png   the letter (?print=letter) exactly as on a
+                                               computer screen, 3× (2025 px wide)
+     assets/downloads/<names>-invitation.pdf   one page of exactly the letter's size
+                                               holding that same PNG
      assets/images/og-image.jpg                1200×630 link preview
 
        node tools/render/render_assets.mjs
 
    Needs Node 22+ (built-in WebSocket), Chrome or Edge, and an internet connection
-   (the fonts come from Google Fonts). The icons are made only by the Python script.
+   (the fonts come from Google Fonts). The icons, and the smaller 256-colour PNG, are
+   made only by the Python script.
    ============================================================================= */
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -22,7 +24,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const LETTER_W = 600, PNG_SCALE = 3;
+const DESKTOP_W = 1440;   // CSS px: a computer screen (the letter is 675 px wide there)
+const PNG_SCALE = 3;      // the PNG: 3 × 675 = 2025 px wide
 const FONTS = ['Anek Bangla', 'Cormorant Garamond', 'Amiri'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -119,33 +122,59 @@ async function setup(tab, width, height, scale) {
 const fontsLoaded = `(${JSON.stringify(FONTS)}).every(n => [...document.fonts].some(f => f.family.replace(/["']/g, '') === n && f.status === 'loaded'))`;
 
 /* ---------------------------------------------------------------- the renders */
-async function renderPdf(port, base, out) {
-  const tab = await openTab(port);
-  await setup(tab, LETTER_W, 900, 1);
-  await tab.goto(base + '?print=letter');
-  await tab.until('window.__letterReady === true');
-  await tab.until(fontsLoaded); await tab.evaluate('document.fonts.ready.then(() => 1)'); await sleep(400);
-  await tab.send('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await sleep(200);
-  const h = Math.ceil(await tab.evaluate("document.querySelector('.print-sheet').getBoundingClientRect().height"));
-  const { data } = await tab.send('Page.printToPDF', { paperWidth: LETTER_W / 96, paperHeight: h / 96, printBackground: true,
-    marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0, pageRanges: '1', preferCSSPageSize: false });
-  fs.writeFileSync(path.join(ROOT, out), Buffer.from(data, 'base64'));
-  await tab.close();
-  return h;
-}
-
 async function renderPng(port, base, out) {
   const tab = await openTab(port);
-  await setup(tab, LETTER_W, 900, PNG_SCALE);
+  await setup(tab, DESKTOP_W, 1000, PNG_SCALE);
   await tab.goto(base + '?print=letter');
   await tab.until('window.__letterReady === true');
   await tab.until(fontsLoaded); await tab.evaluate('document.fonts.ready.then(() => 1)'); await sleep(500);
   const r = await tab.evaluate("(() => { const b = document.querySelector('.print-sheet').getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; })()");
   const { data } = await tab.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...r, scale: 1 } });
   fs.writeFileSync(path.join(ROOT, out), Buffer.from(data, 'base64'));
+  const title = await tab.evaluate('document.title');
   await tab.close();
-  return [Math.round(r.width * PNG_SCALE), Math.round(r.height * PNG_SCALE)];
+  return { size: [Math.round(r.width * PNG_SCALE), Math.round(r.height * PNG_SCALE)], title };
+}
+
+/* one PDF page of exactly the letter's size holding the PNG as it is: its compressed pixels
+   go into the PDF unchanged, so the PDF looks exactly like the PNG */
+function pngToPdf(pngPath, pdfPath, title) {
+  const png = fs.readFileSync(path.join(ROOT, pngPath));
+  let pos = 8, w, h, depth, ctype, interlace, plte = Buffer.alloc(0);
+  const idat = [];
+  while (pos < png.length) {
+    const n = png.readUInt32BE(pos), kind = png.toString('latin1', pos + 4, pos + 8), d = png.subarray(pos + 8, pos + 8 + n);
+    if (kind === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; ctype = d[9]; interlace = d[12]; }
+    else if (kind === 'PLTE') plte = d;
+    else if (kind === 'IDAT') idat.push(d);
+    pos += 12 + n;
+  }
+  if (interlace || (ctype !== 2 && ctype !== 3)) throw new Error(pngPath + ': only a non-interlaced RGB or palette PNG can go into the PDF');
+  const pixels = Buffer.concat(idat), colors = ctype === 2 ? 3 : 1;
+  const space = ctype === 2 ? '/DeviceRGB' : `[/Indexed /DeviceRGB ${plte.length / 3 - 1} <${plte.toString('hex')}>]`;
+  const pw = (w / PNG_SCALE * 0.75).toFixed(3), ph = (h / PNG_SCALE * 0.75).toFixed(3);   // CSS px -> pt
+  const draw = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  const titleHex = Buffer.from('﻿' + title, 'utf16le').swap16().toString('hex').toUpperCase();
+  const objs = [
+    Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'),
+    Buffer.from('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
+    Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`),
+    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace ${space} /BitsPerComponent ${depth} ` +
+      `/Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors ${colors} /BitsPerComponent ${depth} /Columns ${w} >> /Length ${pixels.length} >>\nstream\n`),
+      pixels, Buffer.from('\nendstream')]),
+    Buffer.from(`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`),
+    Buffer.from(`<< /Title <${titleHex}> /Producer (tools/render/render_assets.mjs) >>`),
+  ];
+  const parts = [Buffer.from('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', 'latin1')], offsets = [];
+  let size = parts[0].length;
+  objs.forEach((body, k) => {
+    const chunk = Buffer.concat([Buffer.from(`${k + 1} 0 obj\n`), body, Buffer.from('\nendobj\n')]);
+    offsets.push(size); parts.push(chunk); size += chunk.length;
+  });
+  parts.push(Buffer.from(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offsets.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+    `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info ${objs.length} 0 R >>\nstartxref\n${size}\n%%EOF\n`));
+  fs.writeFileSync(path.join(ROOT, pdfPath), Buffer.concat(parts));
+  return [Math.round(w / PNG_SCALE), Math.round(h / PNG_SCALE)];
 }
 
 async function renderOg(port, base, out) {
@@ -166,10 +195,10 @@ const { srv, base } = await serve();
 let browser;
 try {
   browser = await launch();
-  const h = await renderPdf(browser.port, base, files.pdf);
-  console.log(`✔ ${files.pdf}  ${LETTER_W}x${h} px (one page)`);
-  const [w, ph] = await renderPng(browser.port, base, files.png);
-  console.log(`✔ ${files.png}  ${w}x${ph} px`);
+  const { size: [w, h], title } = await renderPng(browser.port, base, files.png);
+  console.log(`✔ ${files.png}  ${w}x${h} px`);
+  const [pw, ph] = pngToPdf(files.png, files.pdf, title);
+  console.log(`✔ ${files.pdf}  one page, ${pw}x${ph} px (the same picture)`);
   await renderOg(browser.port, base, files.og);
   console.log(`✔ ${files.og}  1200x630`);
 } catch (err) {
