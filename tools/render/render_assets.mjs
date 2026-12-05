@@ -183,6 +183,11 @@ async function renderOg(port, base, out) {
   await tab.goto(base + '?print=og');
   await tab.until('window.__cardReady === true');
   await tab.until(fontsLoaded); await tab.evaluate('document.fonts.ready.then(() => 1)'); await sleep(400);
+  // every image loaded and decoded (the corner bouquets load lazily)
+  await tab.evaluate(`Promise.all([...document.images].map(i => { i.loading = 'eager';
+    return (i.complete ? Promise.resolve() : new Promise(r => { i.onload = i.onerror = r; }))
+      .then(() => i.decode ? i.decode().catch(() => {}) : null); })).then(() => 1)`);
+  await sleep(200);
   const { data } = await tab.send('Page.captureScreenshot', { format: 'jpeg', quality: 88, clip: { x: 0, y: 0, width: 1200, height: 630, scale: 1 } });
   fs.writeFileSync(path.join(ROOT, out), Buffer.from(data, 'base64'));
   await tab.close();
