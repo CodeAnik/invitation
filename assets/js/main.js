@@ -527,6 +527,142 @@
   }
 
   /* =======================================================================
+     BUNTING: the first screen's festive background, kept quiet. Strings of
+     little pennants hang in swags from the top corners to the middle (a
+     fainter, deeper string behind them), sway in a slow breeze that runs
+     along each string, and a few flakes of confetti drift down. The strings
+     are drawn on one canvas across the top (fitted to the screen, again when
+     its width changes), paused off-screen and in a hidden tab; the confetti
+     is a CSS loop. Still, without confetti, with reduced motion; not in
+     print, so the link preview and the letter stay as they are.
+     ======================================================================= */
+  function initBunting() {
+    var stage = $('#home'), bg = stage && $('.stage__bg', stage);
+    if (!bg || printMode) return;
+    var cv = doc.createElement('canvas');
+    var g = cv.getContext && cv.getContext('2d');
+    if (!g) return;
+    var box = doc.createElement('div');
+    box.className = 'bunting';
+    box.setAttribute('aria-hidden', 'true');
+    cv.className = 'bunting__strings';
+    box.appendChild(cv);
+    var still = $('.stage__light', bg);
+    bg.insertBefore(box, still ? still.nextSibling : null);
+
+    var calm = reducedMotion(), TAU = Math.PI * 2;
+    // gold, ivory (dotted), rose gold, champagne (striped): [top, tip, pattern]
+    var COLORS = [['#EACB86', '#B98F45', 'rgba(255,248,228,.55)'], ['#FFF9EC', '#E6D6B4', 'rgba(169,132,63,.5)'],
+      ['#F4D3C1', '#CF9A82', 'rgba(255,246,236,.55)'], ['#EFDDAE', '#CBAE70', 'rgba(126,96,40,.35)']];
+    var BITS = ['#E3C47E', '#FFF6DF', '#F1CDB8', '#EBD7A6', '#D6B36A'];
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    var W = 0, H = 0, dpr = 1, swags = [];
+    // one pennant, drawn once at the screen's resolution and then only stamped
+    function pennant(k, w, h) {
+      var s = doc.createElement('canvas'), x, c = COLORS[k];
+      s.width = Math.ceil(w * dpr); s.height = Math.ceil(h * dpr);
+      x = s.getContext('2d');
+      x.scale(dpr, dpr);
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w / 2, h); x.closePath();
+      var gr = x.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]);
+      x.fillStyle = gr; x.fill();
+      x.clip(); x.fillStyle = c[2];
+      if (k === 1) {
+        for (var yy = 3, row = 0; yy < h; yy += 5.5, row++) {
+          for (var xx = row % 2 ? 5.5 : 2.75; xx < w; xx += 5.5) { x.beginPath(); x.arc(xx, yy, 1.2, 0, TAU); x.fill(); }
+        }
+      } else if (k === 3) {
+        for (var sx = 3; sx < w; sx += 5) x.fillRect(sx, 0, 2, h);
+      }
+      return s;
+    }
+    // one string: a rope sagging by `dip` in the middle (a quadratic curve) and its pennants
+    function swag(x0, x1, y, dip, fw, alpha, step, phase) {
+      var fh = fw * 1.28, len = Math.abs(x1 - x0) * (1 + 2.6 * Math.pow(dip / Math.abs(x1 - x0), 2));
+      var art = [0, 1, 2, 3].map(function (k) { return pennant(k, fw, fh); });
+      return { x0: x0, x1: x1, y: y, dip: dip, fw: fw, fh: fh, alpha: alpha, step: step, phase: phase,
+        n: Math.max(3, Math.floor(len / (fw * 1.6))), art: art };
+    }
+    function layout() {
+      var w = stage.clientWidth;
+      if (!w || w === W) return false;
+      W = w; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var fw = Math.max(13, Math.min(27, W * .019)), dip = Math.max(42, Math.min(108, W * .072));
+      swags = [
+        swag(-fw, W + fw, -2, dip * 1.9, fw * .74, .2, .42, 0),        // the faint string behind
+        swag(-fw, W / 2, -3, dip, fw, .4, .55, 1.3),                     // left, to the middle
+        swag(W + fw, W / 2, -3, dip, fw, .4, .55, 2.9),                  // right, to the middle
+      ];
+      H = Math.ceil(dip * 1.9 * 1.06 + fw * 1.28 * 1.15 + 10);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      return true;
+    }
+    function draw(t) {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      for (var j = 0; j < swags.length; j++) {
+        var s = swags[j];
+        var d = s.dip * (1 + (calm ? 0 : .05 * Math.sin(TAU * t / 7.5 + s.phase)));   // the rope breathes
+        var cx = (s.x0 + s.x1) / 2, cy = s.y + d * 2;
+        g.globalAlpha = s.alpha;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.beginPath(); g.moveTo(s.x0, s.y); g.quadraticCurveTo(cx, cy, s.x1, s.y);
+        g.lineWidth = 1.2; g.strokeStyle = '#EBD7A6'; g.stroke();
+        for (var i = 0; i < s.n; i++) {
+          var u = (i + .5) / s.n, m = 1 - u;
+          var x = m * m * s.x0 + 2 * m * u * cx + u * u * s.x1, y = s.y + 2 * m * u * (cy - s.y);
+          var a = Math.atan2(2 * (m - u) * (cy - s.y), 2 * m * (cx - s.x0) + 2 * u * (s.x1 - cx));
+          if (a > TAU / 4) a -= TAU / 2; else if (a < -TAU / 4) a += TAU / 2;   // the rope's slope, either way
+          if (!calm) a += .1 * Math.sin(TAU * t / 3.2 - i * s.step + s.phase);  // a breeze running along it
+          var cos = Math.cos(a) * dpr, sin = Math.sin(a) * dpr;
+          g.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr);
+          g.drawImage(s.art[i % 4], -s.fw / 2, 0, s.fw, s.fh);
+        }
+      }
+      g.globalAlpha = 1;
+    }
+    function confetti() {
+      $$('.bunting__bit', box).forEach(function (el) { el.parentNode.removeChild(el); });
+      if (calm) return;
+      var n = W < 700 || root.classList.contains('is-lite') ? 8 : 15, bits = '';
+      for (var i = 0; i < n; i++) {
+        var kind = i % 3, sz = rnd(5, 7.5), t = rnd(15, 25);
+        bits += '<i class="bunting__bit" style="left:' + rnd(2, 98).toFixed(1) + '%;width:' + (kind ? sz * 1.5 : sz).toFixed(1) +
+          'px;height:' + (kind === 1 ? sz * .6 : sz).toFixed(1) + 'px;border-radius:' + (kind ? '1px' : '50%') +
+          ';background:' + BITS[i % BITS.length] + ';--t:' + t.toFixed(1) + 's;--d:' + (-rnd(0, t)).toFixed(1) +
+          's;--dx:' + (rnd(14, 38) * (i % 2 ? 1 : -1)).toFixed(0) + 'px;--r:' + (rnd(1, 2.6) * (i % 2 ? -1 : 1)).toFixed(2) + 'turn"></i>';
+      }
+      box.insertAdjacentHTML('beforeend', bits);       // numbers and fixed colours only
+    }
+    function fit() { if (layout()) { confetti(); draw(clock); } }
+
+    var clock = 0, last = 0, raf = 0, running = false, seen = true, frameNo = 0;
+    function frame(now) {
+      raf = 0;
+      if (!running) return;
+      clock += last ? Math.min(.05, (now - last) / 1000) : 0;
+      last = now;
+      if (!(root.classList.contains('is-lite') && (frameNo++ & 1))) draw(clock);   // slow devices: every other frame
+      raf = requestAnimationFrame(frame);
+    }
+    function sync() {
+      var on = !calm && seen && !doc.hidden;
+      if (on === running) return;
+      running = on; last = 0;
+      if (on && !raf) raf = requestAnimationFrame(frame);
+    }
+    fit();
+    var timer = 0;
+    window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(fit, 150); });
+    doc.addEventListener('visibilitychange', sync);
+    if (hasIO) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(stage);
+    sync();
+  }
+
+  /* =======================================================================
      AFTER THE EVENT: from the day after (Bangladesh time; with a time set, after
      it ends) the invitation gives way to one screen of thanks. ?preview=thanks
      shows it any day.
@@ -647,6 +783,7 @@
   safe('deep-link', initDeepLink);
   safe('reveal', initReveal);
   safe('ambient', initAmbient);
+  safe('bunting', initBunting);
   safe('letter', initLetterMotion);
   safe('countdown', initCountdown);
   safe('event', initEvent);
