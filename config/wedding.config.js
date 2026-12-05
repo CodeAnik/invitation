@@ -58,7 +58,7 @@ window.WEDDING_CONFIG = {
      endTime is optional.
      --------------------------------------------------------------------------- */
   event: {
-    title: { en: 'Wedding Reception', bn: 'বিবাহোত্তর সংবর্ধনা' },
+    title: { en: 'Walima', bn: 'ওয়ালিমা' },
     date: {
       day: 18,
       month: 12,      // December
