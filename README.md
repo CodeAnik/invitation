@@ -1,6 +1,6 @@
-# Md. Anik Khan & Mst. Israt Jahan Nila — Wedding Reception Invitation
+# Md. Anik Khan & Mst. Israt Jahan Nila — Walima Invitation
 
-An invitation website for the wedding reception (শুভ বিবাহোত্তর সংবর্ধনা), built around
+An invitation website for the walima, the wedding reception (শুভ ওয়ালিমা), built around
 an animated 3D Islamic gatefold card. The site is in **Bangla only**.
 
 
@@ -12,8 +12,12 @@ The page opens on a closed card standing on a deep-emerald background. It has th
    silhouette. Their gold foil is revealed slowly, with a sheen of light.
 2. **A middle layer** of champagne-gold vellum, with lace and dried flowers, on the inside
    of each door.
-3. **The inner invitation**, which holds the Bismillah, the title, both names in solid
-   3D gold lettering, the date and the venue.
+3. **The inner invitation**, which holds the Bismillah, the title, both names in a
+   soft gold Cormorant Garamond italic, weight 600 (flat, with only a faint lift off the
+   paper; no বর / কনে labels), joined by an upright "&" in a small gold double ring on a fading
+   hairline, the date and the venue. The text is spread over the whole arch: the
+   Bismillah sits just under its top, the venue and address just above the bottom
+   ornament.
 
 The doors meet at a wax seal with the couple's initials. Each door turns on its hinge in
 real 3D perspective, with shading and a paper edge. The soft emerald shadow under the
@@ -24,10 +28,10 @@ about 6 seconds.
 
 **The text appears one item at a time** as the doors part: the Bismillah, the occasion
 and the message, each rising a little and coming softly into focus. Then the groom's name
-is written in from left to right behind a soft edge, then "ও", then the bride's name on
+is written in from left to right behind a soft edge, then "&", then the bride's name on
 its own, and finally the date and the venue. The beats are the `--rv` values in
 `index.html` (one beat = `--rv-step` in `assets/css/card.css`). On phones the names are
-set a little smaller and lighter (weight 600, a shallower gold depth).
+set a little smaller.
 
 **Return visits.** The card waits, closed, with the hint "খুলতে কার্ডটিতে চাপ দিন".
 While it waits, soft gold ripples spread from the wax seal every 1.5 seconds and the seal
@@ -41,7 +45,9 @@ breathes gently, inviting a tap; the card gives a little under the finger when p
 
 **Behind the card**, strings of little pennants (gold, ivory, rose gold, champagne) hang
 in swags across the top of the screen and sway in a slow breeze, and a few flakes of
-confetti drift down, all kept faint (still, without confetti, with reduced motion).
+confetti drift down, all kept faint (still, without confetti, with reduced motion). Two
+faint bouquets stand in the bottom corners, exact mirrors of each other; on computers
+(1200 px and wider) they lean in towards the card, the bow tucked into the corner.
 
 **As the doors open**, a short shower of gold confetti bursts from the card and falls
 away (it is removed once it has fallen; fewer pieces on small or slow devices; none with
@@ -88,7 +94,7 @@ settles smoothly back to the size the open doors need (`--zoom`, `zoomMax` in
    metallic-gold frame. From top to bottom:
    - a thin gold arch line, drawn in from the centre;
    - the Bismillah in embossed gold, with its Bangla meaning;
-   - the occasion (শুভ বিবাহোত্তর সংবর্ধনা), the title and the invitation text;
+   - the occasion (শুভ ওয়ালিমা), the title and the invitation text;
    - the date and venue set straight on the paper between two fading gold hairlines (no
      box, no icons), each under a small gold label: the date and weekday on one line
      (১৮ ডিসেম্বর ২০২৬, শুক্রবার) with the Bangla calendar date under it, and beside it
@@ -142,7 +148,7 @@ settles smoothly back to the size the open doors need (`--zoom`, `zoomMax` in
 Once 18 December is over in Bangladesh (from 00:00 on 19 December, Bangladesh time), the
 page no longer shows the invitation. Visitors see a single screen instead: "আলহামদুলিল্লাহ",
 **আসার জন্য ধন্যবাদ**, a short line of thanks for coming and for the prayers, the couple's
-names "ও উভয় পরিবার", and the date, with one gentle fall of gold confetti. The tab title
+names, and the date, with one gentle fall of gold confetti. The tab title
 changes to match. If the page is open at midnight, it switches by itself.
 
 - The texts are `thanks.*` in `assets/js/i18n.js`.
@@ -266,13 +272,13 @@ selected, and is read by screen readers. The layout and colours of the card are 
 
 There are two downloads of the "আন্তরিক আমন্ত্রণ" letter, both exactly as it looks on a
 computer screen (675 px wide, with the gold lettering as on screen):
-- **`assets/downloads/anik-nila-invitation.png`**: an image, 2025 × 2946 px (three times
-  the on-screen size, sharp when zoomed), in 256 colours so it stays small: about 1.9 MB.
+- **`assets/downloads/anik-nila-invitation.png`**: an image, 2025 × 2840 px (three times
+  the on-screen size, sharp when zoomed), in 256 colours so it stays small: about 1.8 MB.
   Easy to forward in a chat. Linked from the **Download PNG** button under the card and
   from the "নিমন্ত্রণপত্রটি সংরক্ষণ করুন" card beside the letter.
 - **`assets/downloads/anik-nila-invitation.pdf`**: one page of exactly the letter's size
-  (675 × 982 px, about 17.9 × 26 cm) holding that same PNG, so it looks exactly like it.
-  About 1.9 MB. Its text cannot be selected (it is a picture). Linked from the card
+  (675 × 947 px, about 17.9 × 25 cm) holding that same PNG, so it looks exactly like it.
+  About 1.8 MB. Its text cannot be selected (it is a picture). Linked from the card
   beside the letter.
 
 `render_assets.py` makes both by opening the page at a computer-screen width with

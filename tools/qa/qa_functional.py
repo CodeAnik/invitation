@@ -152,9 +152,9 @@ with sync_playwright() as p:
     names = page.eval_on_selector_all('.invite__name', 'els => els.map(e => e.textContent.trim())')
     check('card: groom first, bride second (exact names)', names == [GROOM, BRIDE], names)
     roles = page.eval_on_selector_all('.invite__role', 'els => els.map(e => e.textContent.trim())')
-    check('card: roles বর / কনে', roles == ['বর', 'কনে'], roles)
+    check('card: no বর / কনে labels', roles == [], roles)
     check('names are real text in the heading', GROOM in page.text_content('#cardTitle') and BRIDE in page.text_content('#cardTitle'))
-    check('card names: solid gold 3D (no gradient)', page.evaluate("""() => [...document.querySelectorAll('.invite__name')].every(e => {
+    check('card names: soft solid gold (no gradient)', page.evaluate("""() => [...document.querySelectorAll('.invite__name')].every(e => {
         const s = getComputedStyle(e); return s.backgroundImage === 'none' && s.textShadow !== 'none' && s.webkitTextFillColor !== 'transparent'; })"""))
     check('card: bismillah', 'بِسْمِ' in page.text_content('.invite__bismillah'))
     check('card: date', page.text_content('.invite__date').strip() == '১৮ ডিসেম্বর ২০২৬, শুক্রবার')
@@ -166,7 +166,7 @@ with sync_playwright() as p:
     check('removed: language switch, menu, WhatsApp, RSVP, .ics, download menu', page.evaluate(
         """() => !document.querySelector('[data-lang-btn], #menuBtn, #menu, #rsvp, #fabRsvp, a[href*="wa.me"], #icsBtn, .dl-pop, #cardSkip, #cardReplay, .topbar')"""))
     check('html lang is bn', page.evaluate('document.documentElement.lang') == 'bn')
-    check('page title', page.title() == 'Anik ও Nila | বিবাহোত্তর সংবর্ধনার নিমন্ত্রণ · ১৮ ডিসেম্বর ২০২৬', page.title())
+    check('page title', page.title() == 'Anik ও Nila | ওয়ালিমার নিমন্ত্রণ · ১৮ ডিসেম্বর ২০২৬', page.title())
 
     # nothing invented, no time, Bangla only
     main_text = page.evaluate("""() => { const c = document.getElementById('main').cloneNode(true);
@@ -184,7 +184,7 @@ with sync_playwright() as p:
     check('letter: title আন্তরিক আমন্ত্রণ', page.text_content('#invTitle').strip() == 'আন্তরিক আমন্ত্রণ')
     check('letter: Arabic bismillah + Bangla meaning', 'بِسْمِ' in page.text_content('.letter__arabic') and page.text_content('.letter__bism').strip() == 'পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে')
     check('letter: names', page.eval_on_selector_all('.letter__name', 'els => els.map(e => e.textContent.trim())') == [GROOM, BRIDE])
-    check('letter: occasion above the title', page.text_content('.letter__kicker').strip() == 'শুভ বিবাহোত্তর সংবর্ধনা')
+    check('letter: occasion above the title', page.text_content('.letter__kicker').strip() == 'শুভ ওয়ালিমা')
     ev = ' '.join(page.text_content('.letter__event').split())
     check('letter: date and venue card', all(s in ev for s in ('১৮ ডিসেম্বর ২০২৬, শুক্রবার', '৩ পৌষ ১৪৩৩', 'নিজ গ্রামের বাড়ি', 'মারমি, দাশুড়িয়া')), ev)
     page.evaluate("document.querySelector('.verse').scrollIntoView({block: 'center', behavior: 'instant'})"); page.wait_for_timeout(2600)

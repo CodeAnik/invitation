@@ -168,12 +168,22 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
   opacity: 0; transition: opacity 2.4s ease .2s;
 }
 .stage.is-lit .stage__light, .no-js .stage__light, .app-failed .stage__light { opacity: 1; }
+/* two bouquets in the bottom corners: the right one is the exact mirror of the left
+   (same offsets, same angle) */
 .stage__sprig {
-  position: absolute; width: clamp(110px, 17vw, 230px); height: auto; opacity: .3;
+  --sprig-w: clamp(110px, 17vw, 230px);
+  position: absolute; width: var(--sprig-w); height: auto; opacity: .3;
 }
 .stage__sprig--l { left: -1.5%; bottom: -2%; transform: rotate(8deg); }
-.stage__sprig--r { right: -1.5%; top: 7%; transform: scaleX(-1) rotate(160deg); }
-@media (max-width: 699px) { .stage__sprig { width: 92px; opacity: .2; } .stage__sprig--r { top: 9%; } }
+.stage__sprig--r { right: -1.5%; bottom: -2%; transform: scaleX(-1) rotate(8deg); }
+@media (max-width: 699px) { .stage__sprig { --sprig-w: 92px; opacity: .2; } }
+/* computers: the bow tucked into the corner, the flowers leaning in towards the card
+   (turned about the bow) */
+@media (min-width: 1200px) {
+  .stage__sprig { transform-origin: 50% 81%; }
+  .stage__sprig--l { left: calc(var(--sprig-w) * -.3); transform: rotate(44deg); }
+  .stage__sprig--r { right: calc(var(--sprig-w) * -.3); transform: scaleX(-1) rotate(44deg); }
+}
 
 
 /* soft motes of light drifting upwards (decorative) */
@@ -718,7 +728,6 @@ html[lang="bn"] .cd-cell__num { font-family: var(--f-bn); font-weight: 500; }
 .letter__amp { display: flex; align-items: center; gap: .6rem; margin: .05rem 0 0; font: 500 .95rem/1.4 var(--f-bn); color: var(--gold-ink); }
 .letter__amp::before, .letter__amp::after { content: ""; width: 1.9rem; height: 1px; background: linear-gradient(90deg, rgba(169, 132, 63, 0), var(--gold-deep)); }
 .letter__amp::after { transform: scaleX(-1); }
-.letter__families { margin-top: .55rem; color: var(--ink-soft); font-size: .92rem; }
 
 /* Qur'an verse: translucent ivory, fine geometric gold corners */
 .verse {
@@ -1107,7 +1116,6 @@ html[lang="bn"] .cd-cell__num { font-family: var(--f-bn); font-weight: 500; }
 .thanks__amp { display: flex; align-items: center; gap: .6rem; font: 500 .92rem/1.4 var(--f-bn); color: var(--gold-ink); }
 .thanks__amp::before, .thanks__amp::after { content: ""; width: 1.7rem; height: 1px; background: linear-gradient(90deg, rgba(169, 132, 63, 0), var(--gold-deep)); }
 .thanks__amp::after { transform: scaleX(-1); }
-.thanks__families { margin-top: .35rem; color: var(--ink-soft); font-size: .9rem; }
 .thanks__date { margin-top: clamp(.7rem, 2.4svh, 1.3rem); color: var(--gold-ink); font: 500 .86rem/1.5 var(--f-ui); }
 /* while it shows, nothing else of the page does */
 html.is-over { background: var(--emerald-dark); }

@@ -77,9 +77,21 @@ def wait_fonts(page, fonts):
     page.wait_for_timeout(400)
 
 
+def wait_images(page):
+    """Every image loaded and decoded (the corner bouquets load lazily: without this the
+    capture can catch them as empty placeholders)."""
+    page.evaluate("""() => Promise.all([...document.images].map(i => {
+        i.loading = 'eager';
+        return (i.complete ? Promise.resolve() : new Promise(r => { i.onload = i.onerror = r; }))
+            .then(() => i.decode ? i.decode().catch(() => {}) : null);
+    }))""")
+    page.wait_for_timeout(200)
+
+
 def wait_ready(page):
     page.wait_for_function('window.__cardReady === true', timeout=20000)
     wait_fonts(page, FONTS_CARD)
+    wait_images(page)
 
 
 def render_letter_png(browser, base, path):
