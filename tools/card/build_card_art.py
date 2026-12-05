@@ -9,7 +9,7 @@ Writes SVG files to assets/card/. Everything is generated from geometry
 floral lattice, gold-foil lines, white vellum lace, dried-flower sprigs and a
 champagne-gold wax seal.
 
-  door-l.svg / door-r.svg          outer faces of the two doors (paper, cut-outs, thread)
+  door-l.svg / door-r.svg          outer faces of the two doors (paper, cut-outs)
   door-l-foil.svg / door-r-foil.svg gold foil of the doors (a separate layer, revealed by the intro)
   door-l-in.svg / door-r-in.svg    inner faces (frosted vellum, lace, dried flowers)
   panel.svg                        the inner invitation card (text is HTML, laid on top)
@@ -35,7 +35,7 @@ SHOULDER = 236.0
 ARCH = [((0, SHOULDER), (0, 156), (92, 112), (158, 88)),
         ((158, 88), (210, 69), (238, 46), (250, 12))]
 CORNER = 7.0
-SEAL_Y = 395.0  # centre of the seal, the medallion and the thread (56.43 % of the height)
+SEAL_Y = 395.0  # centre of the seal and the medallion (56.43 % of the height)
 
 # palette
 IVORY = '#FFF9EF'
@@ -434,8 +434,7 @@ def door_face(side):
         '<path d="%s" fill="url(#paper)" mask="url(#cut)"/>' % sil +
         '<path d="%s" fill="#000" filter="url(#grain)" mask="url(#cut)"/>' % sil +
         # light from the top left, soft fall-off towards the hinge
-        ('<path d="%s" fill="url(#sh)" mask="url(#cut)"/>' % sil) +
-        thread(side)
+        ('<path d="%s" fill="url(#sh)" mask="url(#cut)"/>' % sil)
     )
     defs += ('<linearGradient id="sh" x1="%s" y1="0" x2="%s" y2="0">'
              '<stop offset="0" stop-color="#6B5124" stop-opacity="%s"/>'
@@ -443,18 +442,6 @@ def door_face(side):
              '<stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>') % (
         ('0', '1', '.07') if side == 'l' else ('1', '0', '.07'))
     return svg(body, defs, w=HW, vb=door_vb(side))
-
-
-def thread(side):
-    """A fine twisted cord across the doors at seal height (under the seal)."""
-    y = SEAL_Y
-    x0, x1 = (0, HW) if side == 'l' else (HW, W)
-    return ('<g fill="none" stroke-linecap="round">'
-            '<path d="M%s %sL%s %s" stroke="#2E2310" stroke-opacity=".22" stroke-width="3.2" transform="translate(.8 2)"/>'
-            '<path d="M%s %sL%s %s" stroke="#CDB98F" stroke-width="2.3"/>'
-            '<path d="M%s %sL%s %s" stroke="#8E7647" stroke-width="2.3" stroke-dasharray="1.2 2.1" stroke-opacity=".75"/>'
-            '<path d="M%s %sL%s %s" stroke="#F4EAD2" stroke-width=".55" stroke-opacity=".9" transform="translate(0 -.6)"/>'
-            '</g>') % ((f(x0), f(y), f(x1), f(y)) * 4)
 
 
 def door_foil(side):
