@@ -39,6 +39,10 @@ breathes gently, inviting a tap; the card gives a little under the finger when p
   then **Enter** or **Space**;
 - once open, the card stays open, and opening is announced to screen readers.
 
+**Behind the card**, strings of little pennants (gold, ivory, rose gold, champagne) hang
+in swags across the top of the screen and sway in a slow breeze, and a few flakes of
+confetti drift down, all kept faint (still, without confetti, with reduced motion).
+
 **As the doors open**, a short shower of gold confetti bursts from the card and falls
 away (it is removed once it has fallen; fewer pieces on small or slow devices; none with
 reduced motion). Once open, the card floats very gently and a soft light passes over the
@@ -125,8 +129,9 @@ settles smoothly back to the size the open doors need (`--zoom`, `zoomMax` in
 - Bangla digits and dates everywhere.
 - Keyboard and screen-reader friendly; honours "reduce motion" (no confetti, no drifting
   light, no staged letter: everything is simply shown).
-- The ambient motion (the drifting light, the dust over the card, the light on the names,
-  the floating card) pauses while its section is off screen or the tab is hidden.
+- The ambient motion (the drifting light, the dust and the swaying pennants behind the
+  card, the light on the names, the floating card) pauses while its section is off screen
+  or the tab is hidden.
 - Works without JavaScript, from 320 px to 1920 px wide.
 - **Nothing invented.** No family details, no clock time, no fares, durations,
   distances or phone numbers, no photographs or illustrations of the couple, and no
