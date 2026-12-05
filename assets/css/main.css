@@ -200,6 +200,28 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 }
 @media (max-width: 699px) { .stage__dust i:nth-child(n+6) { display: none; } }
 
+/* bunting (main.js initBunting): strings of little pennants in swags from the top, swaying in
+   a slow breeze (one canvas across the top), and a few flakes of confetti drifting down; kept
+   faint, behind the card */
+.bunting { position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease .2s; }
+.stage.is-lit .bunting, .app-failed .bunting { opacity: 1; }
+.bunting__strings { position: absolute; left: 0; top: 0; translate: 0 -36px; transition: translate 2.2s var(--ease-out) .2s; }
+.stage.is-lit .bunting__strings, .app-failed .bunting__strings { translate: none; }
+.bunting__bit {
+  position: absolute; top: 0; opacity: 0;
+  animation: bunting-fall var(--t) linear var(--d) infinite;
+}
+@keyframes bunting-fall {
+  0% { transform: translate3d(0, -3vh, 0) rotate(0) rotateX(0); opacity: 0; }
+  8% { opacity: .55; }
+  25% { transform: translate3d(var(--dx), 23vh, 0) rotate(calc(var(--r) * .25)) rotateX(180deg); }
+  50% { transform: translate3d(0, 50vh, 0) rotate(calc(var(--r) * .5)) rotateX(360deg); }
+  75% { transform: translate3d(calc(var(--dx) * -1), 77vh, 0) rotate(calc(var(--r) * .75)) rotateX(540deg); }
+  90% { opacity: .5; }
+  100% { transform: translate3d(0, 103vh, 0) rotate(var(--r)) rotateX(720deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .bunting__strings { translate: none; transition: none; } }
+
 /* ---- animated mesh gradients (decorative, behind the content) ----
    A few soft fields of colour drift slowly (transform only, 20–35 s loops, out of step
    with each other) over the section's own gradient; a fine still grain on top dithers
@@ -737,7 +759,8 @@ html[lang="bn"] .cd-cell__num { font-family: var(--f-bn); font-weight: 500; }
 
 /* pause the slow loops off-screen and in a hidden tab */
 .is-idle .mesh > i, .is-off .mesh > i, .is-idle .letter__name, .is-off .letter__name,
-.is-idle .stage__dust i, .is-off .stage__dust i { animation-play-state: paused; }
+.is-idle .stage__dust i, .is-off .stage__dust i,
+.is-idle .bunting__bit, .is-off .bunting__bit { animation-play-state: paused; }
 
 /* hover (desktop mouse): a 3 px lift and a deeper shadow; no rotation, so no blurred text */
 .app-ready .letter.reveal.is-in { transition: opacity .9s ease, transform 1s var(--ease-out), translate .5s var(--ease-out), box-shadow .5s var(--ease-out); }
