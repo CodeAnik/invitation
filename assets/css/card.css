@@ -208,13 +208,13 @@
   position: absolute;
   left: 11.5%;
   right: 11.5%;
-  top: 16.5%;
-  bottom: 6.5%;
+  top: 12%;
+  bottom: 5%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: max(3px, 1.15cqw);
+  gap: max(3px, 2cqw);
   text-align: center;
 }
 .invite__content > * { margin: 0; max-width: 100%; }
@@ -242,8 +242,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: max(1px, .5cqw);
-  margin: max(2px, .8cqw) 0;
+  gap: max(1px, 1.6cqw);
+  margin: max(2px, 4.6cqw) 0;
   font: inherit;
 }
 .invite__person { display: flex; flex-direction: column; align-items: center; }
@@ -268,31 +268,58 @@
 .is-idle .invite__scene, .is-off .invite__scene,
 .is-idle .invite__glow::before, .is-off .invite__glow::before,
 .is-idle .invite__names::after, .is-off .invite__names::after { animation-play-state: paused; }
-.invite__role {
-  font-size: max(10px, 2.35cqw);
-  font-weight: 500;
-  letter-spacing: .02em;
-  color: var(--emerald, #123C32);
-  opacity: .9;
-}
+/* the names: Cormorant Garamond italic (600) in a soft, flat gold, with only a faint lift
+   off the paper */
 .invite__name {
   font-family: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
-  font-weight: 700;
-  font-size: max(21px, 8.3cqw);
-  line-height: 1.08;
-  letter-spacing: .005em;
-  text-wrap: balance;
-  padding: 0 .06em .08em;
-}
-.invite__amp {
-  font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
-  font-weight: 500;
-  font-size: max(16px, 5.2cqw);
+  font-weight: 600;
+  font-size: max(19px, 8.4cqw);
+  line-height: 1.12;
+  letter-spacing: .01em;
+  text-wrap: balance;
+  padding: 0 .14em .06em;
+  color: var(--name-soft, #9C7A3E);
+  text-shadow:
+    0 1px 0 rgba(255, 251, 240, .7),
+    0 .03em .12em rgba(96, 70, 24, .16);
+}
+/* "&" between the names: the upright Cormorant "&" (the italic one is drawn as an "Et"
+   and does not read as "&"), set in a small gold double ring, on a hairline that fades
+   out to both sides */
+.invite__amp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: max(6px, 1.9cqw);
+  width: max(120px, 44cqw);
+  margin: max(1px, .4cqw) 0;
+  font-family: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
+  font-weight: 600;
+  font-size: max(16px, 5cqw);
   line-height: 1;
   color: var(--gold-ink, #80622A);
 }
-html[lang="bn"] .invite__amp { font-family: 'Anek Bangla', sans-serif; font-style: normal; font-size: max(14px, 4cqw); }
+.invite__amp::before,
+.invite__amp::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(169, 132, 63, 0), rgba(169, 132, 63, .75));
+}
+.invite__amp::after { background: linear-gradient(270deg, rgba(169, 132, 63, 0), rgba(169, 132, 63, .75)); }
+.invite__amp > span {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  padding-top: .06em;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(169, 132, 63, .7);
+  background: rgba(255, 251, 238, .7);
+  box-shadow: 0 0 0 2px rgba(255, 251, 238, .9), 0 0 0 3px rgba(169, 132, 63, .28);
+}
 .invite__rule { line-height: 0; }
 .invite__rule svg { width: max(14px, 3.4cqw); height: max(14px, 3.4cqw); color: var(--gold-deep, #A9843F); }
 .invite__date {
@@ -310,25 +337,12 @@ html[lang="bn"] .invite__amp { font-family: 'Anek Bangla', sans-serif; font-styl
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  font-size: max(11px, 2.85cqw);
+  font-size: max(11px, 3.05cqw);
   line-height: 1.45;
-  color: rgba(36, 35, 31, .8);
+  color: rgba(36, 35, 31, .86);
 }
 .invite__venue-name { font-weight: 600; font-size: max(12px, 3.3cqw); color: var(--ink, #24231F); }
 
-/* phones (the same < 560 px as card.js): the names a little smaller and lighter
-   (600, a shallower gold depth) */
-@media (max-width: 559.98px) {
-  .invite__name { font-weight: 600; font-size: max(16.5px, 7.1cqw); }
-  .invite__name.gold3d {
-    text-shadow:
-      0 -.02em 0 rgba(255, 249, 232, .9),
-      0 .02em 0 #9A7733,
-      0 .04em 0 #84642A,
-      0 .075em .04em rgba(60, 40, 10, .3),
-      0 .16em .24em rgba(58, 38, 8, .16);
-  }
-}
 /* small cards: keep the essentials (the full message is in the section below) */
 @container (max-width: 300px) {
   .invite__lead { display: none; }
@@ -339,9 +353,9 @@ html[lang="bn"] .invite__amp { font-family: 'Anek Bangla', sans-serif; font-styl
   .invite__content { left: 10%; right: 10%; top: 15.5%; bottom: 5.5%; gap: 2px; }
   .invite__bismillah { font-size: 13px; line-height: 1.4; }
   .invite__kicker { font-size: 10px; }
-  .invite__names { margin: 1px 0; gap: 0; }
-  .invite__name { font-size: 16.5px; }
-  .invite__amp { font-size: 13px; }
+  .invite__names { margin: 4px 0; gap: 2px; }
+  .invite__name { font-size: 21px; }
+  .invite__amp { font-size: 15px; width: 110px; }
   .invite__date { font-size: 12px; }
   .invite__time, .invite__venue { font-size: 10.5px; line-height: 1.35; }
   .invite__venue-name { font-size: 11.5px; }
@@ -614,7 +628,6 @@ html[lang="bn"] .invite__amp { font-family: 'Anek Bangla', sans-serif; font-styl
 .is-lite .invite { --t-door: 1.6s; --d-content: .95s; --rv-step: .12s; }
 .is-lite .invite .rv { filter: none; }
 .is-lite .invite.is-open .invite__person.rv { animation: none; }
-.is-lite .invite .gold3d { text-shadow: 0 -.022em 0 rgba(255, 249, 232, .9), 0 .04em 0 #8B6A2C, 0 .08em 0 #6D511F; }
 .is-lite .invite .door__sheen,
 .is-lite .invite .invite__seam,
 .is-lite .invite .invite__tilt { animation: none; }
