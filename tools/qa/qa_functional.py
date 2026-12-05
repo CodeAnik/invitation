@@ -6,7 +6,7 @@ Covers: the card (auto-open on the first visit; closed on return visits until th
 card is tapped; a second tap finishes the opening; keyboard via the invisible Open
 button; Escape; announcements; reduced motion; deep links; lite mode), names and
 wording, an all-day event (no time anywhere), the invitation letter, "at a glance",
-the calendar · venue · travel box, the PDF download, maps, the travel guide (train /
+the calendar · venue · travel box, the PNG and PDF downloads, maps, the travel guide (train /
 bus), the floating "উপরে" button, countdown modes (Asia/Dhaka), the renderer modes
 (?print=letter, ?print=og), and resilience (no JavaScript, blocked scripts).
 Also checks that removed parts stay removed: language switch, menu, WhatsApp RSVP,
@@ -162,7 +162,7 @@ with sync_playwright() as p:
     check('card: venue and address', 'নিজ গ্রামের বাড়ি' in page.text_content('.invite__venue') and 'মারমি, দাশুড়িয়া, ঈশ্বরদী, পাবনা, বাংলাদেশ' in page.text_content('.invite__venue'))
     check('announced: opened', page.text_content('#cardStatus').strip() == 'নিমন্ত্রণপত্রটি খোলা হয়েছে')
     check('open: the Open button is gone, the card stays open', not shown(page, '#cardToggle') and page.is_hidden('#cardToggle'))
-    check('open: only the Download (PDF) link on the stage', visible_stage_buttons(page) == ['ডাউনলোড PDF'], visible_stage_buttons(page))
+    check('open: only the Download (PNG) link on the stage', visible_stage_buttons(page) == ['ডাউনলোড PNG'], visible_stage_buttons(page))
     check('removed: language switch, menu, WhatsApp, RSVP, .ics, download menu', page.evaluate(
         """() => !document.querySelector('[data-lang-btn], #menuBtn, #menu, #rsvp, #fabRsvp, a[href*="wa.me"], #icsBtn, .dl-pop, #cardSkip, #cardReplay, .topbar')"""))
     check('html lang is bn', page.evaluate('document.documentElement.lang') == 'bn')
@@ -202,18 +202,21 @@ with sync_playwright() as p:
     check('box below: Google Calendar, map, directions, copy, travel link', page.evaluate(
         """() => ['#gcalLink', '#mapLink', '#dirLink', '#copyAddr', '.plan a[href="#travel"]'].every(s => document.querySelector('.plan ' + s) || document.querySelector(s).closest('.plan'))"""))
 
-    # download: the letter as a PDF
+    # downloads: the letter as a PNG (stage + save card) and as a PDF (save card)
     dl = page.evaluate("""() => [...document.querySelectorAll('[data-dl]')].map(a => [a.getAttribute('href'), a.getAttribute('download'), a.getAttribute('data-dl')])""")
-    check('download links: the letter as PDF (stage + save card) and PNG (save card)',
-          sorted(k for _, _, k in dl) == ['pdf', 'pdf', 'png'] and all(h == (PDF if k == 'pdf' else PNG) and d == h.split('/')[-1] for h, d, k in dl), dl)
+    check('download links: the letter as PNG (stage + save card) and PDF (save card)',
+          sorted(k for _, _, k in dl) == ['pdf', 'png', 'png'] and all(h == (PDF if k == 'pdf' else PNG) and d == h.split('/')[-1] for h, d, k in dl), dl)
     r = page.request.get(BASE + PNG)
     png = r.body()
     pw, ph = int.from_bytes(png[16:20], 'big'), int.from_bytes(png[20:24], 'big')
-    check('download file: a high-resolution PNG of the letter', r.status == 200 and png[:8] == b'\x89PNG\r\n\x1a\n' and pw >= 1800 and ph > pw, (r.status, pw, ph, len(png)))
+    check('download file: a high-resolution PNG of the letter (as on a computer screen, 3×)', r.status == 200 and png[:8] == b'\x89PNG\r\n\x1a\n'
+          and pw >= 2000 and ph > pw and len(png) < 3_000_000, (r.status, pw, ph, len(png)))
     r = page.request.get(BASE + PDF)
     body = r.body()
     pages = len(re.findall(rb'/Type\s*/Page[^s]', body))
     check('download file: a one-page PDF', r.status == 200 and body[:5] == b'%PDF-' and pages == 1 and len(body) > 50_000, (r.status, len(body), pages))
+    check('download file: the PDF holds the PNG at full size (looks the same)',
+          re.search(rb'/Width %d\s*/Height %d' % (pw, ph), body) is not None)
 
     # calendar, maps, copy
     g = page.get_attribute('#gcalLink', 'href')
@@ -289,8 +292,9 @@ with sync_playwright() as p:
     page.keyboard.press('Escape'); page.wait_for_timeout(150)
     check('Escape during the animation finishes it', state(page) == 'open' and doors_open(page))
     check('announced: opened (keyboard)', page.text_content('#cardStatus').strip() == 'নিমন্ত্রণপত্রটি খোলা হয়েছে')
-    check('open: both download links named "ডাউনলোড PDF"', page.get_by_role('link', name='ডাউনলোড PDF', exact=True).count() == 2)
-    check('desktop: Download in the bottom-right corner', page.evaluate(
+    check('open: "ডাউনলোড PNG" under the card and in the save card, "ডাউনলোড PDF" in the save card only',
+          page.get_by_role('link', name='ডাউনলোড PNG', exact=True).count() == 2 and page.get_by_role('link', name='ডাউনলোড PDF', exact=True).count() == 1)
+    check('desktop: Download (PNG) in the bottom-right corner', page.evaluate(
         """() => { const r = document.querySelector('.stage__actions a').getBoundingClientRect(); return r.right > innerWidth - 80 && r.bottom > innerHeight - 90; }"""))
     ctx.close()
 
@@ -426,7 +430,7 @@ with sync_playwright() as p:
     ctx, page, errs = new_page(b, java_script_enabled=False)
     page.goto(BASE, wait_until='load'); page.wait_for_timeout(400)
     check('no-JS → card open with names and date', doors_open(page) and GROOM in page.text_content('#cardTitle') and '১৮ ডিসেম্বর ২০২৬' in page.text_content('.invite__date'))
-    check('no-JS → PDF download link prerendered', page.get_attribute('.stage__actions a[data-dl]', 'href') == PDF)
+    check('no-JS → PNG download link prerendered', page.get_attribute('.stage__actions a[data-dl]', 'href') == PNG)
     check('no-JS → both travel routes readable', page.is_visible('#panel-train .legs') and page.is_visible('#panel-bus .legs'))
     check('no-JS → letter readable', page.is_visible('#letter') and 'আন্তরিক আমন্ত্রণ' in page.text_content('#invTitle'))
     page.screenshot(path=os.path.join(OUT, 'nojs-390.png'))

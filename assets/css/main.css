@@ -307,7 +307,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
   transition: opacity .8s ease .15s, transform .9s var(--ease-out) .15s, visibility 0s;
 }
 .stage__actions .btn { min-height: 2.9rem; }
-/* phones: once the card is open, Download sits just under it (lifted by --card-gap-open,
+/* phones: once the card is open, Download (PNG) sits just under it (lifted by --card-gap-open,
    set in card.js), leaving the bottom of the screen to "বিস্তারিত দেখুন" */
 @media (max-width: 699px) {
   .stage__actions { translate: 0 min(0px, calc(1rem - var(--card-gap-open, 0px))); }
@@ -1192,10 +1192,11 @@ html.is-over { background: var(--emerald-dark); }
 .is-print .stage__dust { display: none !important; }
 .is-print .mesh > i { animation: none; }
 .is-print .stage { height: 100vh; min-height: 0; padding: 0; }
-/* ?print=letter: only the invitation letter; the PDF page is exactly its size */
+/* ?print=letter: only the invitation letter, exactly as on a computer screen (675 px wide,
+   its width beside "at a glance"; its text is sized from that width), for the PNG and PDF */
 .is-print-letter, .is-print-letter body { background: var(--paper); }
 .is-print-letter body > :not(.print-sheet):not(.sprite) { display: none !important; }
-.print-sheet { width: 600px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.print-sheet { width: 675px; }
 .print-sheet .letter { opacity: 1 !important; transform: none !important; border-radius: 0; box-shadow: none; }
 /* the downloads are a still: no drift, no grain, no pointer light */
 .print-sheet .mesh > i { animation: none; }
